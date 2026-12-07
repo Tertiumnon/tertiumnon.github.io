@@ -14,6 +14,37 @@
     "languageIcon": "assets/icons/languages/typescript.svg"
   },
   {
+    "name": "tertium-hlpr",
+    "title": "@tertium/hlpr",
+    "type": "cli",
+    "description": "Command-line helper for everyday tasks on Windows, macOS, and Linux, run as hlpr <domain> <command>.",
+    "language": "TypeScript",
+    "repoLicense": "MIT License",
+    "url": "https://github.com/Tertiumnon/tertium-hlpr",
+    "readme": true,
+    "releases": [],
+    "version": {
+      "tag": "v0.26.0",
+      "date": "2026-11-18"
+    },
+    "licenseText": true,
+    "changelog": true,
+    "languageIcon": "assets/icons/languages/typescript.svg"
+  },
+  {
+    "name": "cli-convention",
+    "title": "CLI Convention",
+    "type": "conventions",
+    "description": "CLI conventions for Tertium tools: commands, short and long flags, one- and two-dash meaning, errors and output.",
+    "language": "Markdown",
+    "repoLicense": "MIT License",
+    "url": "https://github.com/Tertiumnon/cli-convention",
+    "readme": true,
+    "releases": [],
+    "licenseText": true,
+    "languageIcon": "assets/icons/languages/markdown.svg"
+  },
+  {
     "name": "entity-driven-architecture",
     "title": "Entity-Driven Architecture",
     "type": "style-guide",
@@ -55,82 +86,6 @@
     "licenseText": true,
     "changelog": true,
     "languageIcon": "assets/icons/languages/css.svg"
-  },
-  {
-    "name": "portal-commander-community",
-    "title": "Portal Commander",
-    "type": "desktop-app",
-    "description": "Fast, free two-panel file manager for Windows with in-panel file preview and editing.",
-    "frameworks": [
-      "Tauri 2",
-      "Angular"
-    ],
-    "image": "https://raw.githubusercontent.com/Tertiumnon/portal-commander-community/HEAD/assets/logo/logo.png",
-    "screenshots": [
-      "https://raw.githubusercontent.com/Tertiumnon/portal-commander-community/HEAD/docs/screenshots/01-main.png",
-      "https://raw.githubusercontent.com/Tertiumnon/portal-commander-community/HEAD/docs/screenshots/02-editor.png"
-    ],
-    "repoLicense": "Other",
-    "url": "https://github.com/Tertiumnon/portal-commander-community",
-    "readme": true,
-    "releases": [
-      {
-        "name": "Portal Commander 0.3.1",
-        "tag": "v0.3.1",
-        "url": "https://github.com/Tertiumnon/portal-commander-community/releases/tag/v0.3.1",
-        "publishedAt": "2026-11-09",
-        "assets": [
-          {
-            "name": "Portal_Commander.exe",
-            "url": "https://github.com/Tertiumnon/portal-commander-community/releases/download/v0.3.1/Portal_Commander.exe"
-          },
-          {
-            "name": "Portal_Commander_0.3.1_x64-setup.exe",
-            "url": "https://github.com/Tertiumnon/portal-commander-community/releases/download/v0.3.1/Portal_Commander_0.3.1_x64-setup.exe"
-          }
-        ]
-      },
-      {
-        "name": "Portal Commander 0.3.0",
-        "tag": "v0.3.0",
-        "url": "https://github.com/Tertiumnon/portal-commander-community/releases/tag/v0.3.0",
-        "publishedAt": "2026-10-17",
-        "assets": [
-          {
-            "name": "Portal.Commander_0.3.0_x64-setup.exe",
-            "url": "https://github.com/Tertiumnon/portal-commander-community/releases/download/v0.3.0/Portal.Commander_0.3.0_x64-setup.exe"
-          },
-          {
-            "name": "Portal.Commander_0.3.0_x64_en-US.msi",
-            "url": "https://github.com/Tertiumnon/portal-commander-community/releases/download/v0.3.0/Portal.Commander_0.3.0_x64_en-US.msi"
-          }
-        ]
-      }
-    ],
-    "version": {
-      "tag": "v0.3.1",
-      "date": "2026-11-09"
-    },
-    "licenseText": true,
-    "languageIcon": "assets/icons/languages/markdown.svg"
-  },
-  {
-    "name": "tertium-hlpr",
-    "title": "@tertium/hlpr",
-    "type": "cli",
-    "description": "Command-line helper for everyday tasks on Windows, macOS, and Linux, run as hlpr <domain> <command>.",
-    "language": "TypeScript",
-    "repoLicense": "MIT License",
-    "url": "https://github.com/Tertiumnon/tertium-hlpr",
-    "readme": true,
-    "releases": [],
-    "version": {
-      "tag": "v0.25.7",
-      "date": "2026-11-08"
-    },
-    "licenseText": true,
-    "changelog": true,
-    "languageIcon": "assets/icons/languages/typescript.svg"
   },
   {
     "name": "tertium-cheatsheets",
@@ -290,19 +245,6 @@
     "language": "Markdown",
     "repoLicense": "MIT License",
     "url": "https://github.com/Tertiumnon/git-convention",
-    "readme": true,
-    "releases": [],
-    "licenseText": true,
-    "languageIcon": "assets/icons/languages/markdown.svg"
-  },
-  {
-    "name": "cli-convention",
-    "title": "CLI Convention",
-    "type": "conventions",
-    "description": "CLI conventions for Tertium tools: commands, short and long flags, one- and two-dash meaning, errors and output.",
-    "language": "Markdown",
-    "repoLicense": "MIT License",
-    "url": "https://github.com/Tertiumnon/cli-convention",
     "readme": true,
     "releases": [],
     "licenseText": true,

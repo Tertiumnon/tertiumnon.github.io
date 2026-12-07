@@ -73,22 +73,22 @@
     "content": "---\npublishedAt: 2017-07-20\ncategory: Programming\ntags: [\"Tips\"]\n---\n\n# Sticker Pack for Telegram: FavoriteSerials\n\nMy sticker pack for Telegram:\n\n[FavoriteSerials](https://t.me/addstickers/FavoriteSerials)\n"
   },
   {
-    "title": "@tertium/css 1.5.1",
-    "link": "/en/changelog/2026-10-08--tertium-css-1-5-1",
+    "title": "@tertium/hlpr 0.26.0",
+    "link": "/en/changelog/2026-11-18--tertium-hlpr-0-26-0",
     "language": "en",
     "category": "Releases",
-    "project": "@tertium/css",
+    "project": "@tertium/hlpr",
     "tags": [
-      "tertium-css"
+      "tertium-hlpr"
     ],
-    "publishedAt": "2026-10-08",
+    "publishedAt": "2026-11-18",
     "filename": "index.en.md",
-    "dirname": "2026-10-08--tertium-css-1-5-1",
+    "dirname": "2026-11-18--tertium-hlpr-0-26-0",
     "generated": true,
-    "content": "## @tertium/css 1.5.1\n\n- chore(release): add changelog and release scripts\n",
+    "content": "## @tertium/hlpr 0.26.0\n\n- test(cli): verify help for all commands\n- fix(help): correct parameter confirmation option\n- fix(cli): align option validation messages\n- fix(ssh): support setup help command\n- feat(cli): make help a command\n- feat(cli): migrate interactive selectors\n- feat(cli): migrate project setup paths\n- feat(gh): migrate rename options\n- feat(cli): migrate workflow setup options\n- feat(mariadb): migrate password options\n- feat(cli): migrate name search options\n- feat(file): migrate move options\n- feat(file): migrate rename options\n- feat(process): migrate kill target options\n- feat(aws): migrate parameter store options\n- feat(file): migrate remote file options\n- feat(image): migrate option syntax\n- feat(cli): migrate database and pm2 options\n- feat(cli): begin adopting flag convention\n- fix(ssh): preserve key boundaries during authorization\n- docs(manifest): update project.yml to the flat layout\n",
     "source": {
       "name": "GitHub",
-      "url": "https://github.com/Tertiumnon/tertium-css/releases/tag/v1.5.1"
+      "url": "https://github.com/Tertiumnon/tertium-hlpr/releases/tag/v0.26.0"
     }
   },
   {
@@ -450,6 +450,25 @@
     "source": {
       "name": "GitHub",
       "url": "https://github.com/Tertiumnon/tertium-hlpr/releases/tag/v0.16.0"
+    }
+  },
+  {
+    "title": "@tertium/css 1.5.1",
+    "link": "/en/changelog/2026-10-08--tertium-css-1-5-1",
+    "language": "en",
+    "category": "Releases",
+    "project": "@tertium/css",
+    "tags": [
+      "tertium-css"
+    ],
+    "publishedAt": "2026-10-08",
+    "filename": "index.en.md",
+    "dirname": "2026-10-08--tertium-css-1-5-1",
+    "generated": true,
+    "content": "## @tertium/css 1.5.1\n\n- chore(release): add changelog and release scripts\n",
+    "source": {
+      "name": "GitHub",
+      "url": "https://github.com/Tertiumnon/tertium-css/releases/tag/v1.5.1"
     }
   },
   {
