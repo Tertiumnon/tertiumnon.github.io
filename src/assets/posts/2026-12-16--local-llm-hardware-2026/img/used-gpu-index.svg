@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 370" width="720" height="370" preserveAspectRatio="xMidYMid meet" font-family="Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" role="img" style="color: inherit; max-width: 100%; height: auto;">
+<title>Индекс цен на б/у видеокарты: март → декабрь 2026</title>
+<text x="66" y="26" font-size="16" style="fill: var(--chart-ink, currentColor)" font-weight="600" text-anchor="start">Индекс цен на б/у видеокарты: март → декабрь 2026</text>
+<text x="66" y="46" font-size="12" style="fill: var(--chart-ink, currentColor)" font-weight="normal" text-anchor="start" opacity="0.62">GPU Sold Used GPU Index, завершённые продажи на eBay США. База 1000 = 24 марта 2026. *дек —</text>
+<text x="66" y="62" font-size="12" style="fill: var(--chart-ink, currentColor)" font-weight="normal" text-anchor="start" opacity="0.62">неполный месяц</text>
+<line x1="66" y1="312.96" x2="696" y2="312.96" style="stroke: var(--chart-grid, currentColor)" stroke-width="1" opacity="0.14"/>
+<text x="57" y="316.96" font-size="11.5" style="fill: var(--chart-ink, currentColor)" font-weight="normal" text-anchor="end" opacity="0.62">950.0</text>
+<line x1="66" y1="269.77" x2="696" y2="269.77" style="stroke: var(--chart-grid, currentColor)" stroke-width="1" opacity="0.14"/>
+<text x="57" y="273.77" font-size="11.5" style="fill: var(--chart-ink, currentColor)" font-weight="normal" text-anchor="end" opacity="0.62">1000.0</text>
+<line x1="66" y1="226.57" x2="696" y2="226.57" style="stroke: var(--chart-grid, currentColor)" stroke-width="1" opacity="0.14"/>
+<text x="57" y="230.57" font-size="11.5" style="fill: var(--chart-ink, currentColor)" font-weight="normal" text-anchor="end" opacity="0.62">1050.0</text>
+<line x1="66" y1="183.37" x2="696" y2="183.37" style="stroke: var(--chart-grid, currentColor)" stroke-width="1" opacity="0.14"/>
+<text x="57" y="187.37" font-size="11.5" style="fill: var(--chart-ink, currentColor)" font-weight="normal" text-anchor="end" opacity="0.62">1100.0</text>
+<line x1="66" y1="140.18" x2="696" y2="140.18" style="stroke: var(--chart-grid, currentColor)" stroke-width="1" opacity="0.14"/>
+<text x="57" y="144.18" font-size="11.5" style="fill: var(--chart-ink, currentColor)" font-weight="normal" text-anchor="end" opacity="0.62">1150.0</text>
+<line x1="66" y1="96.98" x2="696" y2="96.98" style="stroke: var(--chart-grid, currentColor)" stroke-width="1" opacity="0.14"/>
+<text x="57" y="100.98" font-size="11.5" style="fill: var(--chart-ink, currentColor)" font-weight="normal" text-anchor="end" opacity="0.62">1200.0</text>
+<line x1="66" y1="336" x2="696" y2="336" style="stroke: var(--chart-grid, currentColor)" stroke-width="1.2" opacity="0.45"/>
+<path d="M66,265.705C89.333,283.545,112.667,301.385,136,301.385C159.333,301.385,182.667,276.59,206,276.59C229.333,276.59,252.667,287.562,276,287.562C299.333,287.562,322.667,277.814,346,273.048C369.333,268.282,392.667,266.943,416,258.966C439.333,250.99,462.667,238.693,486,225.187C509.333,211.681,532.667,196.088,556,177.931C579.333,159.774,602.667,121.028,626,116.247C649.333,111.467,672.667,110.272,696,109.077" fill="none" stroke="#3b82f6" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="66" cy="265.7" r="3.2" fill="#3b82f6"/>
+<circle cx="136" cy="301.38" r="3.2" fill="#3b82f6"/>
+<circle cx="206" cy="276.59" r="3.2" fill="#3b82f6"/>
+<circle cx="276" cy="287.56" r="3.2" fill="#3b82f6"/>
+<circle cx="346" cy="273.05" r="3.2" fill="#3b82f6"/>
+<circle cx="416" cy="258.97" r="3.2" fill="#3b82f6"/>
+<circle cx="486" cy="225.19" r="3.2" fill="#3b82f6"/>
+<circle cx="556" cy="177.93" r="3.2" fill="#3b82f6"/>
+<circle cx="626" cy="116.25" r="3.2" fill="#3b82f6"/>
+<circle cx="696" cy="109.08" r="3.2" fill="#3b82f6"/>
+<text x="66" y="356" font-size="11.5" style="fill: var(--chart-ink, currentColor)" font-weight="normal" text-anchor="middle" opacity="0.62">мар</text>
+<text x="136" y="356" font-size="11.5" style="fill: var(--chart-ink, currentColor)" font-weight="normal" text-anchor="middle" opacity="0.62">апр</text>
+<text x="206" y="356" font-size="11.5" style="fill: var(--chart-ink, currentColor)" font-weight="normal" text-anchor="middle" opacity="0.62">май</text>
+<text x="276" y="356" font-size="11.5" style="fill: var(--chart-ink, currentColor)" font-weight="normal" text-anchor="middle" opacity="0.62">июн</text>
+<text x="346" y="356" font-size="11.5" style="fill: var(--chart-ink, currentColor)" font-weight="normal" text-anchor="middle" opacity="0.62">июл</text>
+<text x="416" y="356" font-size="11.5" style="fill: var(--chart-ink, currentColor)" font-weight="normal" text-anchor="middle" opacity="0.62">авг</text>
+<text x="486" y="356" font-size="11.5" style="fill: var(--chart-ink, currentColor)" font-weight="normal" text-anchor="middle" opacity="0.62">сен</text>
+<text x="556" y="356" font-size="11.5" style="fill: var(--chart-ink, currentColor)" font-weight="normal" text-anchor="middle" opacity="0.62">окт</text>
+<text x="626" y="356" font-size="11.5" style="fill: var(--chart-ink, currentColor)" font-weight="normal" text-anchor="middle" opacity="0.62">ноя</text>
+<text x="696" y="356" font-size="11.5" style="fill: var(--chart-ink, currentColor)" font-weight="normal" text-anchor="middle" opacity="0.62">дек*</text>
+</svg>

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 233" width="720" height="233" preserveAspectRatio="xMidYMid meet" font-family="Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" role="img" style="color: inherit; max-width: 100%; height: auto;">
+<title>Сколько стоит держать риг 24/7: электричество по регионам</title>
+<text x="148" y="26" font-size="16" style="fill: var(--chart-ink, currentColor)" font-weight="600" text-anchor="start">Сколько стоит держать риг 24/7: электричество по регионам</text>
+<text x="148" y="46" font-size="12" style="fill: var(--chart-ink, currentColor)" font-weight="normal" text-anchor="start" opacity="0.62">Риг на RTX 5090, 850 W под нагрузкой = 621 кВт·ч в месяц. Тариф домашний, со всеми</text>
+<text x="148" y="62" font-size="12" style="fill: var(--chart-ink, currentColor)" font-weight="normal" text-anchor="start" opacity="0.62">сборами</text>
+<text x="138" y="103.5" font-size="12" style="fill: var(--chart-ink, currentColor)" font-weight="normal" text-anchor="end">Россия</text>
+<rect x="148" y="91.5" width="81.4" height="16" fill="#10b981" rx="3"/>
+<text x="237.4" y="103.5" font-size="11.5" style="fill: var(--chart-ink, currentColor)" font-weight="600" text-anchor="start">$49</text>
+<text x="708" y="103.5" font-size="11" style="fill: var(--chart-ink, currentColor)" font-weight="normal" text-anchor="end" opacity="0.62">₽6.58/кВт·ч</text>
+<text x="138" y="130.5" font-size="12" style="fill: var(--chart-ink, currentColor)" font-weight="normal" text-anchor="end">Китай</text>
+<rect x="148" y="118.5" width="83.06" height="16" fill="#10b981" rx="3"/>
+<text x="239.06" y="130.5" font-size="11.5" style="fill: var(--chart-ink, currentColor)" font-weight="600" text-anchor="start">$50</text>
+<text x="708" y="130.5" font-size="11" style="fill: var(--chart-ink, currentColor)" font-weight="normal" text-anchor="end" opacity="0.62">¥0.532/кВт·ч</text>
+<text x="138" y="157.5" font-size="12" style="fill: var(--chart-ink, currentColor)" font-weight="normal" text-anchor="end">США</text>
+<rect x="148" y="145.5" width="209.31" height="16" fill="#f59e0b" rx="3"/>
+<text x="365.31" y="157.5" font-size="11.5" style="fill: var(--chart-ink, currentColor)" font-weight="600" text-anchor="start">$126</text>
+<text x="708" y="157.5" font-size="11" style="fill: var(--chart-ink, currentColor)" font-weight="normal" text-anchor="end" opacity="0.62">$0.203/кВт·ч</text>
+<text x="138" y="184.5" font-size="12" style="fill: var(--chart-ink, currentColor)" font-weight="normal" text-anchor="end">Европа (медиана)</text>
+<rect x="148" y="172.5" width="244.19" height="16" fill="#f59e0b" rx="3"/>
+<text x="400.19" y="184.5" font-size="11.5" style="fill: var(--chart-ink, currentColor)" font-weight="600" text-anchor="start">$147</text>
+<text x="708" y="184.5" font-size="11" style="fill: var(--chart-ink, currentColor)" font-weight="normal" text-anchor="end" opacity="0.62">$0.238/кВт·ч</text>
+<text x="138" y="211.5" font-size="12" style="fill: var(--chart-ink, currentColor)" font-weight="normal" text-anchor="end">Германия</text>
+<rect x="148" y="199.5" width="402" height="16" fill="#ef4444" rx="3"/>
+<text x="558" y="211.5" font-size="11.5" style="fill: var(--chart-ink, currentColor)" font-weight="600" text-anchor="start">$242</text>
+<text x="708" y="211.5" font-size="11" style="fill: var(--chart-ink, currentColor)" font-weight="normal" text-anchor="end" opacity="0.62">€0.362/кВт·ч</text>
+</svg>

@@ -724,7 +724,7 @@
     "publishedAt": "2026-07-12",
     "filename": "index.ru.md",
     "dirname": "2026-07-12--ai-in-2026",
-    "updatedAt": "2026-07-20"
+    "updatedAt": "2026-12-16"
   },
   {
     "title": "Bun in 2026",
@@ -916,5 +916,20 @@
     "filename": "index.en.md",
     "dirname": "2026-10-13--local-ports-for-several-apps-stop-guessing",
     "updatedAt": "2026-10-15"
+  },
+  {
+    "title": "Локальные LLM и железо (2026)",
+    "link": "/ru/posts/2026-12-16--local-llm-hardware-2026",
+    "language": "ru",
+    "category": "Programming",
+    "tags": [
+      "AI",
+      "Hardware",
+      "Technical",
+      "Review"
+    ],
+    "publishedAt": "2026-12-16",
+    "filename": "index.ru.md",
+    "dirname": "2026-12-16--local-llm-hardware-2026"
   }
 ]

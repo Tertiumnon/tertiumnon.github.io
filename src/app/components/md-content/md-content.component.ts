@@ -90,6 +90,47 @@ export class MdContentComponent {
 		target.scrollIntoView({ behavior: "smooth", block: "start" });
 	}
 
+	/**
+	 * Replace the <img> inside <figure class="chart"> with the SVG inlined.
+	 *
+	 * A referenced SVG is a separate document and cannot see the page's CSS
+	 * custom properties, so it cannot follow the active theme. Inlining lets the
+	 * chart use currentColor and inherit the page text colour instead.
+	 */
+	private async inlineCharts(html: string): Promise<string> {
+		if (!this.postDirname || !html.includes('figure class="chart"'))
+			return html;
+
+		const pattern =
+			/<figure class="chart"[^>]*>\s*<img\s+src="([^"]+)"[^>]*>[\s\S]*?<\/figure>/g;
+		const figures = html.match(pattern);
+		if (!figures) return html;
+
+		const sources = new Set<string>();
+		for (const figure of figures) {
+			const src = /src="([^"]+)"/.exec(figure)?.[1];
+			if (src) sources.add(src);
+		}
+
+		const charts = new Map<string, string>();
+		await Promise.all(
+			[...sources].map(async (src) => {
+				try {
+					const response = await fetch(src);
+					if (response.ok) charts.set(src, await response.text());
+				} catch (error) {
+					console.error("Failed to inline chart:", error);
+				}
+			}),
+		);
+
+		return html.replace(pattern, (figure) => {
+			const src = /src="([^"]+)"/.exec(figure)?.[1];
+			const svg = src ? charts.get(src) : undefined;
+			return svg ? figure.replace(/<img\s+src="[^"]+"[^>]*>/, svg) : figure;
+		});
+	}
+
 	private stripFrontmatter(md: string): string {
 		if (!md.startsWith("---")) return md;
 		const end = md.indexOf("\n---", 3);
@@ -97,7 +138,7 @@ export class MdContentComponent {
 		return md.slice(end + 4).replace(/^\s+/, "");
 	}
 
-	ngOnChanges(): void {
+	async ngOnChanges(): Promise<void> {
 		if (this.data) {
 			const markdown = this.stripFrontmatter(this.data);
 
@@ -134,7 +175,9 @@ export class MdContentComponent {
 				}
 			}
 
-			this.htmlData = this.sanitizer.bypassSecurityTrustHtml(raw);
+			this.htmlData = this.sanitizer.bypassSecurityTrustHtml(
+				await this.inlineCharts(raw),
+			);
 		} else {
 			this.htmlData = "";
 		}

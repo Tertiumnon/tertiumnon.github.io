@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 244" width="720" height="244" preserveAspectRatio="xMidYMid meet" font-family="Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" role="img" style="color: inherit; max-width: 100%; height: auto;">
+<title>Что даёт SSD-стриминг: измеренная скорость</title>
+<text x="148" y="26" font-size="16" style="fill: var(--chart-ink, currentColor)" font-weight="600" text-anchor="start">Что даёт SSD-стриминг: измеренная скорость</text>
+<text x="148" y="46" font-size="12" style="fill: var(--chart-ink, currentColor)" font-weight="normal" text-anchor="start" opacity="0.62">Decode, токен/с. Модель не влезает в VRAM; experts читаются с NVMe или из RAM</text>
+<text x="138" y="87.5" font-size="12" style="fill: var(--chart-ink, currentColor)" font-weight="normal" text-anchor="end">Strata · A10G 24GB</text>
+<rect x="148" y="75.5" width="402" height="16" fill="#10b981" rx="3"/>
+<text x="558" y="87.5" font-size="11.5" style="fill: var(--chart-ink, currentColor)" font-weight="600" text-anchor="start">85</text>
+<text x="708" y="87.5" font-size="11" style="fill: var(--chart-ink, currentColor)" font-weight="normal" text-anchor="end" opacity="0.62">35B, experts в RAM</text>
+<text x="138" y="114.5" font-size="12" style="fill: var(--chart-ink, currentColor)" font-weight="normal" text-anchor="end">llama.cpp --fit on</text>
+<rect x="148" y="102.5" width="300.32" height="16" fill="#10b981" rx="3"/>
+<text x="456.32" y="114.5" font-size="11.5" style="fill: var(--chart-ink, currentColor)" font-weight="600" text-anchor="start">63.5</text>
+<text x="708" y="114.5" font-size="11" style="fill: var(--chart-ink, currentColor)" font-weight="normal" text-anchor="end" opacity="0.62">Q8_0, experts в RAM</text>
+<text x="138" y="141.5" font-size="12" style="fill: var(--chart-ink, currentColor)" font-weight="normal" text-anchor="end">Edge0 · 24GB</text>
+<rect x="148" y="129.5" width="94.59" height="16" fill="#f59e0b" rx="3"/>
+<text x="250.59" y="141.5" font-size="11.5" style="fill: var(--chart-ink, currentColor)" font-weight="600" text-anchor="start">20</text>
+<text x="708" y="141.5" font-size="11" style="fill: var(--chart-ink, currentColor)" font-weight="normal" text-anchor="end" opacity="0.62">35B MoE, с SSD</text>
+<text x="138" y="168.5" font-size="12" style="fill: var(--chart-ink, currentColor)" font-weight="normal" text-anchor="end">SGLang 1.0 · 16GB</text>
+<rect x="148" y="156.5" width="66.21" height="16" fill="#f59e0b" rx="3"/>
+<text x="222.21" y="168.5" font-size="11.5" style="fill: var(--chart-ink, currentColor)" font-weight="600" text-anchor="start">14</text>
+<text x="708" y="168.5" font-size="11" style="fill: var(--chart-ink, currentColor)" font-weight="normal" text-anchor="end" opacity="0.62">167 GB, Gen5 NVMe</text>
+<text x="138" y="195.5" font-size="12" style="fill: var(--chart-ink, currentColor)" font-weight="normal" text-anchor="end">Strata · Mac 32GB</text>
+<rect x="148" y="183.5" width="63.85" height="16" fill="#f59e0b" rx="3"/>
+<text x="219.85" y="195.5" font-size="11.5" style="fill: var(--chart-ink, currentColor)" font-weight="600" text-anchor="start">13.5</text>
+<text x="708" y="195.5" font-size="11" style="fill: var(--chart-ink, currentColor)" font-weight="normal" text-anchor="end" opacity="0.62">с SSD, Metal</text>
+<text x="138" y="222.5" font-size="12" style="fill: var(--chart-ink, currentColor)" font-weight="normal" text-anchor="end">llama.cpp PR · 128G</text>
+<rect x="148" y="210.5" width="10.4" height="16" fill="#ef4444" rx="3"/>
+<text x="166.4" y="222.5" font-size="11.5" style="fill: var(--chart-ink, currentColor)" font-weight="600" text-anchor="start">2.2</text>
+<text x="708" y="222.5" font-size="11" style="fill: var(--chart-ink, currentColor)" font-weight="normal" text-anchor="end" opacity="0.62">254 GB, PCIe 4.0</text>
+</svg>

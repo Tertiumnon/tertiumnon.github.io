@@ -7,6 +7,27 @@
 /* Design tokens (spacing, radius, shadow, colour scales) from /css */
 @import "@tertium/css/variables";
 
+/*
+ * Chart tokens. Charts render as a white "paper" card by default so the series
+ * colours read the same under every theme.
+ *
+ * To blend a chart into a theme instead, override the tokens for that theme:
+ *
+ *   .theme-github-dark {
+ *     --chart-surface: var(--theme-panel);
+ *     --chart-ink: var(--theme-text);
+ *     --chart-grid: var(--theme-border);
+ *   }
+ *
+ * When a token is undefined the chart falls back to `currentColor`, i.e. it
+ * inherits the page text colour.
+ */
+:root {
+	--chart-surface: #ffffff;
+	--chart-ink: #16181d;
+	--chart-grid: #d0d7de;
+}
+
 /* Local fonts */
 @font-face {
 	font-family: "Ubuntu Nerd Font";

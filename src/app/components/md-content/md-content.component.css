@@ -31,3 +31,39 @@
 ::ng-deep .post-meta .post-date {
 	margin-bottom: 0;
 }
+
+/*
+ * Charts. The SVG is inlined by MdContentComponent.inlineCharts(), so the
+ * --chart-surface / --chart-ink / --chart-grid tokens in styles.css reach it.
+ * Default is a white "paper" card, so series colours read the same everywhere;
+ * override the tokens per theme to blend a chart into the page instead.
+ */
+::ng-deep .content figure.chart {
+	margin: 1.6em 0;
+	padding: 1em 1.1em;
+	background: var(--chart-surface, #fff);
+	border: 1px solid var(--theme-border);
+	border-radius: var(--editor-radius, 8px);
+	overflow-x: auto;
+}
+
+::ng-deep .content figure.chart > svg {
+	display: block;
+	min-width: 100%;
+}
+
+::ng-deep .content figure.chart figcaption {
+	margin-top: 0.7em;
+	font-size: 0.82em;
+	line-height: 1.5;
+	/* The caption sits on the chart surface, so it must use the chart ink. */
+	color: var(--chart-ink, var(--theme-text));
+	opacity: 0.75;
+}
+
+/* Keep labels legible on narrow screens instead of scaling the whole chart down. */
+@media (max-width: 720px) {
+	::ng-deep .content figure.chart > svg {
+		min-width: 640px;
+	}
+}
