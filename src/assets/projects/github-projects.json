@@ -88,6 +88,29 @@
     "languageIcon": "assets/icons/languages/css.svg"
   },
   {
+    "name": "halloween-youtube-theme-ext",
+    "title": "Halloween YouTube Theme",
+    "type": "firefox-extension",
+    "description": "Halloween theme for YouTube as a Firefox extension.",
+    "language": "CSS",
+    "image": "assets/projects/halloween-youtube-theme-ext/assets/logo/logo.svg",
+    "screenshots": [
+      "assets/projects/halloween-youtube-theme-ext/docs/screenshots/01-player-window.png",
+      "assets/projects/halloween-youtube-theme-ext/docs/screenshots/02-search-window.png",
+      "assets/projects/halloween-youtube-theme-ext/docs/screenshots/03-description-and-comments-window.png"
+    ],
+    "repoLicense": "MIT License",
+    "readme": true,
+    "releases": [],
+    "version": {
+      "tag": "v0.2.2",
+      "date": "2026-10-28"
+    },
+    "licenseText": true,
+    "changelog": true,
+    "languageIcon": "assets/icons/languages/css.svg"
+  },
+  {
     "name": "tertium-cheatsheets",
     "title": "@tertium/cheatsheets",
     "type": "guide",

@@ -1,0 +1,527 @@
+# Changelog
+
+## [Unreleased]
+
+### Fixed
+
+- **The commit check no longer fails a correct answer for its code fence.** `commit-rename` answered with a fenced
+  Conventional Commit and the check read the opening ``` as the subject. `checkCommit` now strips the fence the way the
+  code tasks do before taking the first line.
+
+- **The sampling test matches the measured penalties.** It asserted `presence_penalty`/`frequency_penalty` 0.3, but the
+  December 16 measurement set both to 0 (see the entry above). The test now expects 0.
+
+- **Hardware detection reports the card's real VRAM, not the PCI BAR window.** The menu said "max for … 32 GB"
+  on a 22.71 GiB B60: `lspci -v` on Arc exposes the 32G Resizable-BAR aperture, and the detection read that size as
+  VRAM. It now reads the DRM driver's `mem_info_vram_total` from sysfs, keeping the BAR size as the fallback for
+  drivers that expose no counter. The label stays a report, not a measurement — the engine's planner is still the
+  authority on what fits.
+
+- **The repetition loops in the Qwen4 reasoning stream get a thinking budget on arcis, and penalties are withdrawn.**
+  The arcis logs show the model stuck in short cycles (`Let me do it. / Let me run. / Let me write.`) that degenerate
+  into keyword soup; the engine's loop guard only cuts verbatim cycles of 16–256 ids repeated three times, so they slip
+  through. Penalties were the first attempt and are **measured-harmful on this checkpoint**: live use showed
+  `presence_penalty`/`frequency_penalty` 0.3 did not break the loops, and the 2026-12-16 quality runs showed the same
+  penalties turning green December 15 baseline tasks red — `debounce` ran away to 12,362 reasoning tokens with no answer
+  (`finish: length`, deterministic at seed 42 across two runs) and `parse-query` produced code that did not compile,
+  where both passed at penalties 0 in 832 and 2,621–6,471 tokens. The quality suite is back to penalties 0 (its recorded
+  sampling matches the December 15 baseline; `suiteVersion` stays 4), and the Pi setup and the switch now send
+  `thinking_budget_tokens: 8192` per request whenever arcis is served (detected by the repo-id model name) — the cut
+  that matches the mechanism: reasoning past the cap is closed and the model must answer, so it only binds when thinking
+  runs away. Other engines send no sampling fields; they never showed the loops. Untested until the next session on arcis.
+
+- **The arcis runner carries no server-side defaults.** Upstream documents `--override-generation-config` (vLLM's flag)
+  for sampling defaults, but no released image has it: image 1.9.1 — the newest — exits at startup with
+  `unknown option '--override-generation-config'`, and the switch restored xe-serve cleanly after the refusal. A
+  server-wide `--reasoning-budget N` does exist in 1.9.1 but is deliberately not set: it would silently bound the
+  quality suite's long reasoning too. `content/code_generation/INSTALL.md` records both, per-request fields being the
+  only carrier until upstream ships the flag.
+
+- **The padded-prompt estimate keeps correcting until a candidate fits.** The walk that lands a long prompt on its token
+  target gave up after three passes and reported `The <task> fixture exceeds <target> tokens - increase --context`.
+  On 2026-12-15 that fired on both long tasks against an engine with no `/tokenize`: the proportional correction had
+  reached 30,001 tokens against a 30,000 target and the loop simply stopped asking. It now starts at half the estimate
+  and grows, and a probe the engine refuses as too large is shrunk and retried rather than failing the run; the message
+  says the engine's count did not settle rather than blaming the context. A test pins the behaviour: the loop must keep
+  correcting while every candidate is over the target.
+
+### Changed
+
+- **A preset can now carry the request fields a model needs.** `presets.json` grew an optional `params` object -
+  `temperature`, `top_p`, `top_k`, `min_p`, `presence_penalty`, `frequency_penalty`, `repeat_penalty`,
+  `thinking_budget_tokens`, `reasoning_effort` - which the switch validates against one table and writes into
+  `dist/pi.json` as `samplingParams`, so a model can be tested with its own sampling and reasoning level without
+  editing a client. `sampling.json` stays what it was: llama.cpp **server** flags keyed by GGUF basename. An unknown
+  name is refused with the allowed list before SSH, because b70-serve accepts `presence_penalty`, `frequency_penalty`,
+  `min_p` and `logit_bias` in chat requests and drops them, which would read as a measurement. The loop cut is no
+  longer hidden in the client either: every arcis preset carries `thinking_budget_tokens` in the file, the arcis
+  default for a switch with no preset is unchanged, and the switch prints the fields it sent.
+
+- **Two arcis presets isolate the repetition loops, one knob at a time.** `qwen4-arcis:temp06` names Qwen4's
+  recommended thinking-mode sampling (0.6 / 0.95 / 20) because b70-serve samples at the checkpoint's own
+  **temperature 1.00** for any request that does not name one - the journal prints it at every start, and the withdrawn
+  penalty attempt had bundled 0.6 with the penalties, so 1.0 came back with them. `qwen4-arcis:effort-low` asks for
+  `reasoning_effort: low`, because b70-serve runs Qwen4 at **high** unless a request asks otherwise and the loops are
+  inside the reasoning. Both are untested on this card and marked so.
+
+- **The 256,144 rung is offered on arcis.** Upstream's recipe serves Qwen4-35B-A3B at 262,144 on one 32 GB card and
+  at 524,288 with `--kv-cache int8`; this card has 22.71 GiB beside 19.5 GB of weights, so the rung needs the KV
+  halved and the planner decides at startup. The menu and a `qwen4-arcis:ctx256k` preset now name it; the helper
+  refuses the switch until the runner raises `ARCIS_MAX_CONTEXT` and passes `--kv-cache int8`, and the error says so.
+  Untested on this card — the enablement steps are in `content/code_generation/INSTALL.md#256144-context-on-arcis-untested`.
+  Strata, Xenithium and xe-serve keep their installed rungs: no 256k config variant exists for them, and the menu only
+  offers what the server has.
+
+- **The default prompt target fills the server's allocation.** `--context` used to default to a fixed 30,000, which
+  left most of the 131,072 rung untested. It is now derived from the allocation the server reports (131,072 → a
+  114,432-token prompt), so a padded run uses the whole rung, and the compare script's ladder is derived from the same
+  formula. The default is an option rather than part of the suite hash, so `suiteVersion` stays 4. With the larger
+  target the measure path had to start conservative: the filler's token density rises with length, so the rate
+  estimated from a small sample understates it and the first probe can exceed the context, which the engine answers
+  with a 400 rather than a count. Both long tasks now run near the top of the rung — `long-discount` at 109,413 and
+  `long-shipping` at 114,425 prompt tokens — in a run of 16 pass, 1 fail, 0 incomplete, 0 error.
+
+### Added
+
+- **Sourced coding tasks are imported from nuprl/MultiPL-E and run last.** `bun run tasks:import` (`scripts/tasks--import/tasks--import.ts`)
+  fetches a MultiPL-E config (default `humaneval-ts`: HumanEval translated to TypeScript with a complete test file per
+  task) and appends the rows to `tasks.json` as `group: "sourced"`. The `tests` column is exactly what the sandbox
+  writes to `checks.ts`, so it needs no adaptation; the symbol the tests reference is derived from the prompt's
+  signature and carried on the task, so the sandbox no longer needs a hand-written map entry per sourced task. Sourced
+  tasks sort to index 3 (`orderTasks`), after the hand-written basic/complex/long suite, so they never change the
+  ordering the December 15 baseline measured. 153 sourced tasks were appended on 2026-12-16 (suite now 170).
+
+- **The quality suite asks for TypeScript, and the sandbox runs Bun.** Every code task's prompt now says "Write a
+  TypeScript function" and asks for a ` ```typescript ` block; `extractCode` recognises that fence alongside the
+  JavaScript ones, and the planted fixtures are `.ts` with headers naming the `.ts` path. The sandbox image is
+  `oven/bun` pinned by digest, so the answer and the fixtures are written as `.ts` and imported directly — nothing is
+  transpiled on the client. Bun's `vm.SourceTextModule` is a stub that throws, so the answer runs in the Bun process
+  and the container is the isolation boundary: `--network=none`, read-only root, no capabilities, non-root user, and the
+  pids/memory/cpu limits. Answer and checks share one realm, which is what the `deepClone` verdict needed: on 2026-12-15
+  a correct `deepClone` was graded as sharing a nested object because the two lived in different realms. A container
+  killed before it finishes (exit 137/143) is now reported as an answer that ran away instead of blaming the image,
+  and the sandbox's own stderr reaches the user when it exits any other way.
+  `suiteVersion` is now 4 and the recorded 16:46 run is no longer comparable: its `suiteHash` covers the old prompts
+  and fixtures. All 15 code tasks were re-verified against the server with reference answers, plus the three fixture
+  specifier variants: 18 pass, 0 fail.
+- **A full suite run against the served engine, on the suite version that matches the tree.**
+  `test-results/quality/2026-12-15T18-20-19-443Z-3c94af8f-e0f1-4c21-82b1-325f730dd3c4.json`: 16 pass, 1 fail, 0
+  incomplete, 0 error, version 4, 30,000-token long target. The single failure is `complex-ttl-cache`, whose answer
+  keeps a `liveCount` beside the entry map and never decrements it in `pruneExpired()`, so `size` reports the stale
+  count — 2 instead of 0 once every entry has expired. Both long tasks reached a verdict for the first time on this
+  engine.
+
+- **Running the answer in the Bun process exposed two things the vm had hidden.** The answer can now write to stdout,
+  and a stray `process.stdout.write` would land in the verdict and break the JSON, so the verdict is assembled and
+  written through a saved reference to the real writer after the checks finish. Every failure path now produces a
+  verdict rather than killing the runtime: an unsupported import, a fixture that cannot be written, and an answer that
+  ends the runtime are all reported as a failed task with the reason.
+
+- **A fixture imported under the conventional `.js` specifier was refused.** The planted names are registered without
+  an extension, with `.ts` and with `.js`, and so is each context file under both. `./shipping/table.js` is how a
+  TypeScript project names a `table.ts` module, so that form is no longer marked wrong. The two long-task prompts now
+  state the import they expect (`import { CURRENT_SHIPPING } from './shipping/table.ts';`), because they were
+  measuring path recall rather than table choice and arithmetic.
+
+- **Every test in the repository runs under `bun test`.** The two Python suites that covered the root helper
+  (`scripts/model--switch/model--switch.test.py`, `scripts/engine--tune/engine--tune.test.py`) are gone. Their cases are
+  now TypeScript in `scripts/model--switch/model--switch.helper.test.ts` and
+  `scripts/engine--tune/engine--tune.helper.test.ts`, driven through `scripts/helper/helper.executor.py`, which loads
+  the helper, applies the requested patches and answers in JSON — one process per case, so no patched global leaks
+  into the next one. The helper is Python and installed byte-for-byte on the host, so it is still the thing under test;
+  only the runner changed.
+
+- **The quality suite runs on engines without a tokenizer endpoint.** arcis and xe-serve answer no `/tokenize`, so the
+  two long tasks could not run on them at all. The runner now asks for a tokenizer endpoint once at startup and, when
+  there is none, measures the prompt with one-token completions: `usage.prompt_tokens` gives the engine's own count, the
+  padding is estimated from that rate and walked onto the target in at most three more probes, and the recorded figure is
+  what the engine reported (29,999 and 29,995 against a 30,000 target on the first arcis run). A 5xx still fails loudly
+  instead of silently switching paths.
+
+- **arcis measured at the 131,072 rung**: 114.06 tok/s decode on average (112.09–115.22), 14 ms TTFT, 4,326.8 tok/s
+  prefill over 1,343 prompt tokens, reasoning on and counted in the throughput, 928 MiB of host RAM in the run window
+  against a 4,779 MiB container high-water mark. The planner accepts the top rung beside 19.5 GB of weights on this
+  22.71 GiB card, and its first full quality pass is **14 of 17 tasks** (10/10 basic, 3/5 complex, 1/2 long). The
+  32,768 and 65,536 rungs stay unmeasured — `content/results.md#arcis-qwen4-35b-w4a16-at-131k-december-15-2026`.
+
+- A third language engine, **arcis**: [urakozz/intel-arc-inference-server](https://github.com/urakozz/intel-arc-inference-server)
+  1.9.1, hand-written Level Zero kernels under AGPL-3.0, serving Qwen4-35B-A3B from upstream's int4 g64 AutoRound
+  export. It joins the one-service-at-a-time set as a service key in the helper's `SERVICES` map, with
+  `server/etc/systemd/system/arcis.service`, an `arcis` branch that rewrites the unit's `ExecStart` from a runner under
+  `/models/arcis` the way xe-serve's does, three `qwen4-arcis*` presets, a menu entry and a memory-probe unit.
+  Upstream lists this card as `CardSupport::Unsupported`, so the runner sets
+  `ALLOW_B60_EXPERIMENT=1` and the engine runs the B65's kernels; its published figures are 32.5 GB-card figures and
+  this card has 22.71 GiB. Install steps and the knobs nobody has measured are in `content/code_generation/INSTALL.md`.
+
+### Removed
+
+- Deleted every coding model that is not served any more: **143.9 GiB** left `/models/gguf`, which keeps only
+  Signal Terse Coder i1-Q4_K_M, Qwen4-35B-A3B UD-IQ4_XS (two parts) and the Qwen3-Embedding-0.6B. Presets and their
+  sampling entries went from 70 keys to 17 presets on the new 32K/64K/128K/256K ladder, so `bun run switch:list`
+  no longer offers models whose files are gone. Measurements of the deleted models stay in `content/results.md`.
+
+- Removed the experimental **arc-llm-lab** engine: the Qwen3.8-27B UD-Q4_K_M weights, the DFlash2 drafter,
+  `server/etc/systemd/system/arc-llm-lab.service`, `scripts/arc-llm-lab.Dockerfile`, the helper's `arc-lab` service
+  key and the menu entry. `content/code_generation/INSTALL.md` records what a reinstall would take; the unit survives
+  on the server as `/root/arc-llm-lab.service.removed-20261214`. The Docker image and `/models/arc-llm-lab-experiment`
+  are still there (about 3 GB).
+
+### Fixed
+
+- **The default output cap truncated a task that could otherwise be answered.** `defaultMaxTokens` was 8,192 and
+  `complex-ttl-cache` needs 9,714 tokens, so a bare `bun run test:model:quality` recorded `INCOMPLETE ... finish=length`
+  instead of a verdict — on three engines now, not just this one. The default is 16,384, which still fits the smallest
+  supported context (30,000 padded input + 16,384 output + 256 template headroom = 46,640) and costs nothing when the
+  model stops early, because the recorded figure is the tokens used, not the cap.
+
+- **`repeated-lines` flagged correct answers.** It counted any line repeated eight times, and generated code repeats
+  `} else {`, `return this;` and a closing fence often enough to trip it: two answers of the December 15 arcis run were
+  flagged for nothing. Only lines of at least 40 characters count now, which is what a stuck generation looks like.
+
+- **An answer that imports a fixture was failed with a message that named nothing.** The sandbox now lists the
+  importable specifiers, and every fixture is importable under the name the planted prompt shows
+  (`./context/shipping-current.js`) as well as its own path, so an answer that imports the table by the name it was
+  given is not failed on a specifier the prompt never listed.
+
+- **The quality sandbox graded answers in the wrong realm.** The answer was evaluated in one `node:vm` context and its
+  checks in another, so an answer that asked `Object.getPrototypeOf(value) === Object.prototype` compared against its
+  own realm and got `false` for every object the checks built. A correct `deepClone` that returns non-plain objects
+  unchanged was therefore recorded as sharing a nested object: the 2026-12-05 Qwen4 UD-IQ4_XS run and the 2026-12-15
+  arcis run both logged `Error: shared` for answers that pass the corrected sandbox (re-checked on the server). The
+  answer and the checks now share one context; `verifier` is exported and a test runs it locally, so this needs no
+  server. Published `deep-clone` verdicts from before this fix are marked unverified in `content/results.md`.
+
+- A switch to **arcis** hung until the 600 s readiness timeout even though the engine was already serving. b70-serve
+  names the served model after the Hugging Face repo id it was started with, so the runner's `ARCIS_SERVED_NAME`
+  (`qwen4-35b-w4a16`) never appears in `/v1/models` and the helper waited on an id that can never show up. Its
+  readiness check now reads the id from `/health` (`{"status":"ok","model":…}`), confirms the listing agrees, and
+  prints that id as `MODEL_ID`, so `.env` and the VS Code provider carry the id the engine actually serves.
+
+- `bun run switch:coding` failed with `openvino --model must be an OpenVINO/REPO Hugging Face model` when picking the
+  arcis engine. Adding a service means five places, and arcis got four: the allow-list, the presets, the menu and the
+  root helper — but not the dispatch chain in `model--switch.ts`, so `--service=arcis` fell into the trailing openvino
+  branch. It now has its own branch (runner tag plus optional context, like xe-serve), the trailing branch refuses any
+  service that is not openvino instead of absorbing it, and a test asserts every service in the allow-list has a
+  `service === "…"` branch in the client.
+
+- `bun run test:model:quality` failed every run with `Quality sandbox failed: Sandbox failed; install the pinned quality
+  image and check Docker on the AI server`, while the pinned image was present and ran fine by hand. The verifier was
+  sent to the server as `python3 -c '<script>'` with every single quote escaped as `'\''`, and Bun on Windows collapses
+  a backslash level of the ssh argument, so the verifier's `\n` escapes arrived as real newlines and node refused to
+  parse it. The script now travels base64-encoded in one short command
+  (`python3 -c 'import base64;exec(base64.b64decode("…"))'`); base64 carries no quote and no backslash, so no layer can
+  rewrite it, and the answer and its checks still go over stdin, which the shell never sees.
+
+- **The same command then failed for a different reason: it was too long.** A command above roughly 8 KB arrives at the
+  server truncated, and the remote zsh reports `unmatched '` rather than running anything — which read as a broken
+  sandbox image. The verifier plus its transport sat just over that line once the Bun rewrite landed. The script is now
+  gzipped before it is encoded
+  (`python3 -c 'import base64,gzip;exec(gzip.decompress(base64.b64decode("…")))'`), which takes the command from about
+  9 KB to about 4 KB and leaves room for the verifier to grow. A test pins the size.
+
+- The speed test's RAM column measured the wrong process. The probe ran `pgrep -x llama-server` over SSH, which matched
+  the unrelated `llama-embed` container while xe-serve was serving, so the first xe-serve row recorded 1,581 MiB for a
+  process that was not running the model. The probe now resolves the engine by systemd unit — one of the seven units in
+  the helper's `SERVICES` map — and sums `VmRSS`/`VmHWM` over that unit's processes, reaching Docker-backed engines
+  through their container scope. A missing AI_SSH_HOST, two engines active at once, or a Docker unit with no container
+  yields no figure instead of a wrong one (`scripts/model--test/model--test.memory.ts`, with a test asserting the unit
+  list still matches the helper).
+
+- Switching to xe-serve at a context failed with `ValueError: xe-serve.service has no runner ExecStart`: the helper's
+  rewrite matched only a bare `ExecStart=/models/xe-serve/run-*.sh`, while the live unit carries the context argument
+  the previous switch wrote (`run-qwen4-35b-exl3-3.65.sh 65536`). The pattern now accepts an optional context, so a
+  second switch rewrites the argument instead of aborting; covered by a test that rewrites a unit which already carries
+  one. No switch was run against the live unit while fixing this.
+
+- `bun run switch --preset=qwen4-xeserve` failed with the usage line: the service allow-list in
+  [model--switch.ts](https://github.com/Tertiumnon/intel-arc-b60-local-llm-cookbook/blob/HEAD/scripts/model--switch/model--switch.ts) still named only llama, Strata, Xenithium and OpenVINO, so
+  the xe-serve presets and menu entries died before SSH. The list now comes from `services` in
+  `model--switch.constants.ts`, and a test checks that every service the client names is in the root helper's `SERVICES`
+  map, that every preset names a known service, and that every menu entry's args do too.
+
+### Added
+
+- 39 GiB of swap on the AI server, tuned for inference: a new `ubuntu-vg/swap` logical volume on the NVMe beside the
+  existing 8 GiB `/swap.img`, plus `/etc/sysctl.d/99-ai-inference.conf` (`swappiness` 10, `page-cluster` 0,
+  `min_free_kbytes` 1 GiB, `watermark_scale_factor` 100, dirty-page caps by bytes). Documented with the reasoning in
+  [setup.md](https://github.com/Tertiumnon/intel-arc-b60-local-llm-cookbook/blob/HEAD/content/setup.md)'s host checks; zram and `swapoff /swap.img` were considered and declined there. No service
+  was restarted and no service changed state.
+
+- **xe-serve**, a fourth language service: `bun run switch --preset=qwen4-xeserve`
+  (or `--service=xe-serve --model=qwen4-35b-exl3-3.65`) now offers Qwen4-35B-A3B from EXL3 3.65 bpw on Level Zero
+  beside llama.cpp, Strata and Xenithium. The engine is built from source in `/models/xe-serve/source` with 0-spill
+  `bmg_g21` kernels, the checkpoint and its n-gram table are downloaded, `xe-serve.service` is installed disabled, and
+  the helper, the `switch:coding` menu and the presets know the service. Switching to it takes the GPU away from the
+  model an agent session is using, so nothing is started automatically.
+
+- First xe-serve measurement, at 65,536 context (`content/results.md`,
+  `test-results/qwen4-35b-exl3-3.65/2026-12-15T12-17-18-087Z.json`): 88.40 tok/s decode, TTFT 57 ms, reasoning left
+  on. The row states why it is not comparable with the llama.cpp Qwen4 rows — engine, quant, reasoning setting and rung
+  all differ — and its quality and its 131,072 rung were still unmeasured. Engine RAM is left blank for that run because
+  the probe of the day measured the wrong process (see Fixed).
+
+- xe-serve measured at **131,072**, the rung its runner allows (`content/results.md`,
+  `test-results/qwen4-35b-exl3-3.65/2026-12-15T14-38-19-337Z.json` and the matching version 3 quality run):
+  **89.10 tok/s** decode, TTFT 51 ms, reasoning off, and **6/10 basic tasks** against `qwen4-baseline`'s 9/10 on
+  different weights. Engine RAM measured for the first time with the fixed probe: 9,316 MiB peak, 9,954 MiB high-water
+  mark at that rung, against ~3.0 GiB idle at 65,536. Decode did not fall between the rungs, so the extra context costs
+  memory rather than speed on this engine. `qwen4-xeserve` is `tested: true` again.
+
+- Presets now carry a short measured `note` and the menus surface it: `bun run switch:coding` labels every llama.cpp
+  entry with what was measured (Qwen4 baseline 63.0 tok/s and 9/10 basic tasks as the default pick, MTP +4%, expert cache
+  +2%) and prints the choice it is about to make, warning when that rung has never run on this B60; Strata's Qwen4 row
+  says its quant differs from llama.cpp's. `bun run switch:list` and the per-preset line print the same note.
+
+- First measured results for Qwen4-35B-A3B on this B60, from one `bun run suite` run of nine configurations at 131,072
+  context (`content/results.md`). Decode: llama.cpp UD-IQ4_XS 63.0 tok/s (9/10 basic tasks), MTP on 65.6 (+4%), expert
+  cache 64.1 (+2%), Terse Coder 37.4, Strata UD-Q4_K_XL 54.8. No SYCL switch changed decode beyond the ~2 tok/s repeat
+  spread; `GGML_SYCL_ENABLE_XMX_ESIMD=0` cost ~2%, so upstream defaults stay. The prefill column is flagged as not
+  comparable across rows. `content/recommendations.md` now names Qwen4 UD-IQ4_XS at 131K as the coding default, and the
+  presets measured by that run are marked `tested: true` in `scripts/model--switch/presets.json`. Complex and long
+  tasks, Xenithium and every other context remain unmeasured.
+
+- **The whole evaluation in one command**: `bun run suite` (and `bun run suite:dry`) updates Strata, llama.cpp and
+  Xenithium, then works through `scripts/benchmark--suite/matrix.json` - clear the SYCL switches, set the ones an entry
+  names, switch to its preset, run the speed test and the quality suite, save a row per configuration to
+  `test-results/suite/<timestamp>/results.md` and `results.json`. Entries are validated against `presets.json` and the
+  helper's knob table before anything on the server is touched, drift in `server/` stops the run, and a non-interactive
+  shell has to pass `--yes`. The shipped matrix is Qwen4, Terse Coder and Strata at 131,072 with each SYCL switch on its
+  own; **nothing in it has been measured on this B60 yet**, so `content/results.md` still has no Qwen4 row. Only
+  `bun run suite:dry` was exercised here.
+
+- **One command per Intel SYCL switch, reversible in one more**: `tune:list`, `tune:sparsefa`, `tune:mmid`,
+  `tune:gather`, `tune:esimd`, `tune:graph`, `tune:set`, `tune:unset` and `tune:reset` put `-e NAME=VALUE` on the Docker
+  command inside `llama-cpp.service` through `llama-model-switch --sycl`, which owns the names and the values it accepts
+  (`scripts/engine--tune/`). A model switch keeps the switches on the unit, nothing is restarted, and every write takes a
+  timestamped backup with rollback if the install step fails. Defaults come from llama.cpp v1.1.1
+  `docs/backend/SYCL.md`; **no switch has been measured on this B60**, so each stays a hypothesis to test rather than a
+  setting to keep. Only `tune:list` was run against the live server, and it changed nothing. `bun run install:server
+  --apply` now refuses files with CRLF line endings, which had broken an installed copy's shebang while writing this.
+
+- **One command per engine, with a way back.** `bun run versions` reports installed vs newest upstream for all three
+  engines without changing anything; `update:strata` / `rollback:strata`, `update:llama` / `rollback:llama` and
+  `update:xenithium` move each engine forward. Strata is a Git clone on the server, so the update checks out the release
+  tag the signed feed offers and runs `./setup.sh --update`; before that it copies the current tag, the installed engine
+  list and every `strata-*.json` / `run-*.sh` into `/models/Strata/.cookbook-rollback/<timestamp>/`, which the rollback
+  restores together with `strata components rollback`. The llama.cpp image is re-tagged as `:previous-server-intel`
+  before the pull, so `rollback:llama` puts it back. Neither command restarts a service: Strata refuses to touch an
+  engine while a model serves port 8080 unless you pass `-- --stop-model`. Xenithium has no prebuilt binary, so its
+  command moves the checkout and prints the throttled image rebuild.
+
+- Qwen4-35B-A3B can now be served by llama.cpp straight from `bun run switch:coding`: three preset groups
+  (`qwen4-35b` MTP off, `qwen4-35b-mtp` with the MTP draft head, `qwen4-35b-moe` for the expert cache), each at
+  32K/64K/128K/256K, plus an optional `--profile=NAME` flag on `bun run switch` that overrides the preset's own
+  profile. A profile is a fixed llama.cpp flag set defined in the root helper — `qwen4` adds
+  `--load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU`, `qwen4-moe-cache` adds `--moe-cache-mib 4096` on top.
+  The helper refuses any name it does not define and re-strips stale profile flags when the unit is rewritten. **Untested
+  on this B60**; see `content/setup.md#3-switch-models`.
+
+### Changed
+
+- **Quality runs now know which reasoning levels a model actually has.** The new
+  `scripts/model--quality/model--quality.reasoning.ts` records the chat-template levels verified for each served model:
+  Signal Terse Coder accepts none/low/medium (from the 2026-11-27 suite), while Qwen4-35B-A3B, the Qwen3.8 builds and
+  Inkling have **no verified level**. A level a model does not have is no longer sent as `reasoning_effort`; for an
+  unverified model the suite runs once with the parameter omitted and says so on stdout and in `test-results/runs.jsonl`
+  (`reasoningEffort: "unspecified"`). `test:quality:*:all-models` skips a model that cannot take the requested level
+  instead of switching to it and measuring nothing. Requesting a level nothing accepts fails before any switch, naming
+  the accepted list. **The table's unknowns are still unknown** — verifying a template is a manual step.
+
+- **128K is the recommended context everywhere.** Every real task on this server is large, so `bun run switch:coding`
+  marks the 131,072 rung as the pick for llama.cpp and Strata (Strata Qwen4 UD-Q4_K_XL and Xenithium joined it), and
+  the llama preset family now puts its base name at 128K with `:ctx32k` variants next to `:ctx64k` and `:ctx256k`, the
+  same shape the Terse Coder presets already had. Smaller rungs stay selectable but are documented as diagnostics for
+  finding where a model stops loading, not as benchmarks; `AGENTS.md` now asks for measurements at 131,072. Xenithium's
+  ladder stops at 131,072 too, which is what its installed runner serves (`XEN_MAX_CONTEXT`) — offering 262,144 could
+  only ever be refused. **The 128K Qwen4 presets are untested**; nothing here was measured on the B60.
+
+- The Strata menu now offers only contexts that have both a config and a runner on the server (checked read-only):
+  Coder IQ1_M 32K/64K/128K, Qwen IQ2_XS 64K/128K, Inkling SQ-20 65K only, Qwen4 UD-Q4_K_XL 64K/128K. The dead
+  `qwen4-strata:ctx32k` and `qwen4-strata:ctx256k` presets are gone, so no menu choice fails with a missing file.
+  `content/setup.md` also warns that Xenithium needs an explicit `--context`, since its only installed runner still
+  defaults to the 49,152 size the ladder no longer has.
+
+- `test:quality:ctx49k` and `ctx57k` were removed with the old ladder; `test:quality:ctx262k:complex:all-models` is new
+  (262,144 allocation, 245,760 prompt tokens). Quality comparisons against 49,152 or 57,344 allocations fail early now
+  instead of after switching models.
+
+- Renamed the generated-output folder `data/` to `dist/` and gitignored the whole directory: switches write `dist/vscode.json` and `dist/pi.json`, and the image-style selection lives in `dist/image-style.json`.
+
+- The switch context ladder is now only 32,768, 65,536, 131,072 and 262,144 tokens. Every llama preset offers all four sizes (`:ctx256k` variants are new and untested), the former 49,152/57,344 presets and menu entries are gone, and their defaults moved to 65,536. Inkling stops at an untested 65,536 (131K+ still cannot fit), Xenithium gets an explicit `--context` since the runner default left the ladder, and the TTS preset keeps its fixed 4,096-token context. Docs and the AGENTS evaluation rule follow (at least 65,536 allocated).
+
+- The server helper `llama-model-switch` now refuses any context outside the ladder for llama.cpp,
+  Strata ctx tags and Xenithium (including its runner default), with an error naming the allowed
+  sizes; the re-copied unit matches the repo file.
+
+- New `server/` folder mirrors every server-side file at its real absolute path (the root helper as
+  `server/usr/local/sbin/llama-model-switch` — no `.py` suffix, it moved out of `scripts/model--switch/`,
+  four systemd unit baselines, the sudoers fragment) with `server/README.md` explaining what is
+  deliberately absent. `bun run install:server` reports drift for the files that must stay in sync
+  (helper, sudoers); `-- --apply` installs changes without restarting anything. Unit baselines are
+  listed but never compared or applied because switches rewrite them.
+
+
+- Every preset GGUF now has a sampling entry in `scripts/model--switch/sampling.json` with the model card's thinking-mode recommendation (Qwen3.8 family and derivatives 1.0/0.95/20, Qwen3.6 the same, Signal Terse Coder 0.6/0.95/20/repeat 1.05 per its author's card), so `bun run switch` starts llama.cpp with each model's own settings instead of bare defaults; `content/models.md#recommended-sampling-per-model` lists the values and sources.
+
+- Removed Tiel-Coder 35B-A3B MTP as a deprecated model: its presets and sampling entry are gone from the switch scripts and it no longer appears in the model shortlists. The recorded speed-test numbers stay in the results log marked historical.
+
+
+### Fixed
+
+- **Fixed after the first real suite run (2026-12-14)**, both found by running `bun run suite` on the server:
+  - the runner passed every element of a command through `path.join(root, "scripts", …)`, so `tune:reset` reached
+    `engine--tune.ts` as an absolute path and the suite stopped at the first entry. Only the script name is resolved now
+    (`commandLine`, with a test that arguments survive untouched).
+- Fixed: a llama.cpp switch now always drops the previous profile's flags (`--load-mode`, `--lazy-mode`, `-ot`,
+  `--moe-cache-mib`). After measuring `qwen4-35b-moe-cache` the 4096 MiB expert cache stayed in `llama-cpp.service`, so
+  the next preset (`terse`) crash-looped with *"MoE cache requires a MoE model"* until the readiness wait ran out. The
+  root helper also stops waiting when the unit has already failed: it reports the journal's last error lines at once and
+  rolls back instead of timing out after 360 seconds. Untested against a real switch until the next `bun run suite`.
+- Added `bun run suite -- --resume[=<folder>]`, which continues an interrupted run: finished rows are copied into a new
+  report (`resumedFrom` names the source folder) and only the configurations still missing are measured. A row is reused
+  only when its preset, context and SYCL switches match the matrix entry exactly and its status is `done`, so failed or
+  half-measured entries always run again; the engine update phase is skipped so the copied numbers stay meaningful.
+  Unmeasured: the resume path itself has not been exercised against a real server yet.
+- Fixed: picking the recommended **128K** rung in `bun run switch:coding` served Strata at its base config's context
+    (Qwen4 UD-Q4_K_XL came up at 65,536). The shortcut "the recommended size needs no argument" is only true for llama.cpp
+    presets, whose base name *is* the 128K rung; Strata picks a config file from `--context`, so it now always gets an
+    explicit `--context=<size>`. The switch also prints which installed variant it used (`... as qwen4-ud-q4_k_xl-ctx131072`)
+    so a silent fallback to the base config is visible. A test asserts every Strata model passes its context at every rung.
+  - `tune:set` only accepted its token as a separate argument, so the runner's `set=sparsefa=1` was read as a knob name
+    and every tuned entry failed. Argument parsing moved to `engine--tune.args.ts`, which accepts `knob=value`,
+    `set knob=value` and `set=knob=value` alike, with tests for all three.
+  - `update:strata` checked out a **tag**, and Strata's own `setup.sh --update` refuses a detached HEAD ("This folder is
+    on a fixed release, not a branch"), leaving the source at v0.2.31 with the venv, installed configs and engines still
+    on 0.2.28. It now fast-forwards `main` to origin (`checkoutBranch`) and reports the tag it lands on; a checkout left
+    half-updated is finished with `bun run update:strata` again or undone with `bun run rollback:strata`.
+
+
+- `bun run switch:coding` now asks in three steps: first the engine (llama.cpp, Strata, arc-lab), then the model for that engine, then the context size. The context menu marks the recommended size and the maximum size, and the hardware line is detected on the server over SSH (GPU model and VRAM from `lspci`, system RAM from `/proc/meminfo`) instead of hardcoding the B60, so the menu also works on machines with more RAM or several Intel GPUs. The reported GPU memory is the BAR size from `lspci` (32 GB on the B60, whose VRAM is 24 GB).
+
+### Fixed
+
+- Strata switching no longer offers 131,072 context for Inkling-2-Mini SQ-20: its 14.62 GiB of experts leave no room for the 131K KV cache on the 24 GB B60, so the engine exited before it was ready and the switch left the server without a model. The menu now caps Inkling at 57,344, a direct `--context` above the cap is refused before anything is touched, and the broken 131K variant files were removed from the server.
+
+- The Strata context-variant generator now writes `--max-context` as a number and compares it as a number, matching configs generated by `strata launch` (which use numbers) instead of the string the old code wrote and could not compare.
+
+- Linked the installed Strata Qwen4-35B-A3B config and runner under the tag the switch helper accepts (`qwen4-ud-q4_k_xl`) instead of the generated `qwen4-35b-a3b-ud-q4_k_xl`, and documented the names in `content/setup.md`; the generated names made `bun run switch --service=strata --model=qwen4:UD-Q4_K_XL` report the model as not installed.
+
+- Gave the Strata Qwen4-35B-A3B run config the `"host": "0.0.0.0"` binding that `setup.sh` writes for every other model. Its config came from `strata launch`, which keeps the `127.0.0.1` default, so the engine loaded and reported ready on the server while `bun run switch` failed with `ECONNREFUSED` from the client; `content/setup.md` now says to pass `--access lan`.
+
+- Pi setup now caps model output at 32768 tokens instead of 8192 and sends llama.cpp's per-request `thinking_budget_tokens` (16384 at high by default), so Qwen4 replies with high thinking enabled are no longer truncated mid-answer when reasoning tokens share the output budget.
+
+- The helper reads a Xenithium runner's settings as literal assignments, so its error now says that a
+  `$VARIABLE` default cannot be read; the runner keeps a literal `XEN_CONTEXT` default and applies an argument.
+- `switch --service=xenithium` takes a context again: the menu offers the usual ladder and passes it to the runner as an argument, which serves up to its `XEN_MAX_CONTEXT` (131,072 here) and refuses more.
+- `switch:coding` now offers 128k context where the model has a `:ctx128k` preset, and only offers context sizes that actually exist for the chosen model (Qwen4-35B has 32k/64k/128k but no 49k/57k, which previously produced an unknown-preset error); `--context=131072` is now accepted for direct Strata and arc-lab switches as well; every service shares one context ladder in `scripts/model--switch/model--switch.constants.ts`.
+
+- Restore root config and runner links when a new Strata model is installed with the updated terminal layout; new installs are untested on the server.
+
+- Corrected and strengthened local-model quality tasks, isolated generated code on the AI server, supplied long-context fixtures, and distinguished truncated responses and server errors from failed answers.
+
+- Stop remote memory-monitor loops after a speed test disconnects.
+
+### Added
+
+- Added Xenithium (Apache-2.0 native SYCL engine, v0.1.0) as a fourth experimental language service:
+  `bun run switch --service=xenithium --model=RUNNER_TAG`, a `Xenithium` group in `bun run switch:coding`,
+  `scripts/xenithium.service`, and a `xenithium` branch in the switch helper that reads the model ID and context
+  from the installed runner script. The menu asks it no context size (the runner carries one), and the helper
+  refuses a context that runner does not serve. On the server: engine source at tag v0.1.0, the `xenithium:beta`
+  image (4.13 GB, built with `--build-arg XEN_BUILD_JOBS=6` from `scripts/xenithium.build-jobs.patch`), the
+  Qwen3.8-27B W4A16 checkpoint (18.14 GiB), a runner and a disabled unit. It loads on this B60 in 44.5 s and serves,
+  and its memory plan fits at 49,152, 65,536 and 131,072 tokens; throughput is still unmeasured. See
+  `content/setup.md`, section 8.
+
+- Xenithium now works with the rest of the tooling: `bun run pi` reads its context from `max_model_len`
+  (as do the quality runs and their comparison check), and the post-switch verification accepts its
+  body-less `/health`. Its padded long-context quality tasks still need a token-counting endpoint, which
+  the engine does not expose; the error says so.
+
+- Added `bun run test:quality:ctx128k:complex:all-models`, the 114,688-token input target for the 131,072 allocation, to the all-model complex-quality comparisons. Untested on the B60 until recorded in `content/results.md`.
+
+- Strata Qwen4-35B-A3B: updated the server's Strata checkout to 0.2.28 and installed Qwen4-35B-A3B (Unsloth UD-Q4_K_XL, 36.2 GB) through the prebuilt `strata-q4-lite` 0.1.74 SYCL engine; `bun run switch --service=strata --model=qwen4:UD-Q4_K_XL` and the `qwen4-strata` presets select it. First start is untested on the B60 until recorded in `content/results.md`.
+
+- Pulled the 2026-12-05 `ghcr.io/ggml-org/llama.cpp:server-intel` image, which recognizes the Qwen4 `qwen4` pre-tokenizer (the 2026-10-06 image failed to load Qwen4-35B-A3B). Verified in a one-off container; the full model load on the B60 is untested until the GPU is free of the active model.
+
+- Added per-model llama.cpp sampling defaults in `scripts/model--switch/sampling.json` (keyed by GGUF basename, e.g. `temperature`, `top_p`, `top_k`, `min_p`, `presence_penalty`, `repeat_penalty`). The switch now passes them to the helper, which rewrites the `--temp`/`--top-p`/`--top-k`/`--min-p`/`--presence-penalty`/`--repeat-penalty` flags in `llama-cpp.service`; clients can still override per request. Seeded with the Qwen4-35B-A3B manual values; the helper was reinstalled on the server.
+
+- Added `:ctx128k` (131072) presets for every llama model, so all language models now have 32k, 64k and 128k context variants; the Qwen4-35B-A3B preset gained `:ctx32k`/`:ctx64k`/`:ctx128k` as well. All new presets are untested; 128k contexts on 27B/35B models are memory-tight on the 24 GB B60 and may not load.
+
+- Added `bun run switch:image` to select Qwen, FLUX or SDXL checkpoints, or any installed fantasy LoRA for the command-line image and image-test workflows.
+
+- Added six recent fantasy and D&D LoRAs compatible with the installed FLUX.1-dev and SDXL checkpoints, and tested generation on the B60.
+
+- Installed fantasy style LoRAs and SDXL alongside FLUX, with ComfyUI switching instructions and base-model compatibility notes.
+
+- Installed Vintage Fantasy Illustration FLUX LoRA and its FLUX.1-dev FP8 base checkpoint.
+
+- Inkling-2-Mini SQ-20 in the coding model selector, with a 57,344-token default for the 24 GB B60 and an installation prerequisite check.
+
+- Added repeatable 49K, 57K, and 64K all-model complex-quality comparisons with recorded sampling settings and long-input targets.
+
+- Added selectable 32K, 49K, 57K, and 64K contexts for coding models, including Strata, arc-lab, and no-MTP variants; new combinations are untested unless otherwise recorded.
+- Experimental arc-lab service for Qwen3.8-27B with a patched Vulkan engine and DFlash2.
+- llama preset `qwen38-pi-arc-tuned` (plus `:ctx49k` and `:no-mtp`) for the Greatjedi Qwen3.8-27B-pi Intel Arc tuned MTP Q4_K GGUF.
+- Added a TRELLIS.2 model download command; its 3D workflow is not yet integrated or tested on the B60.
+- Configured Pi on the AI server for the current local Strata Coder model.
+- Image generation with ComfyUI on Intel XPU: `image:download:*`, `image:start`, `image`, plus `image:test` for timed fantasy prompts (one image tested on the server).
+- `AGENTS.md` describing the project for agents.
+- Manuals per task in `content/{text,code,image,3d}_generation` and `content/text_to_speech` (INSTALL, TEST, USAGE).
+- Hunyuan3D 2.1 image-to-3D service (`3d:download`, `3d:start`), tested for shape generation, and Qwen3-TTS speech through llama.cpp (`switch:tts`, `tts`), untested on the server.
+- `bun run pi` writes the Pi coding agent provider for the served model.
+
+### Changed
+
+- Renamed npm scripts: `quality` is now `test:model:quality` and `test` is now `test:model:speed`; docs and script usage notes updated to match.
+
+- Tested all six fantasy style LoRAs on the B60 using the ComfyUI style workflows and recorded timings and visual observations.
+
+- Updated the B60 server's Strata checkout to 0.2.23 and built SYCL engine 0.1.70 for `bmg-g21`; documented the runtime path migration and distinguished the old Coder shard's baseline results.
+- Installed Inkling SQ-20 and verified a short coding response at 57K context; downloaded and prepared the updated Coder shard.
+
+- Recorded the partial November 27–28 version 3 quality sweep across 12 configurations and revised coding recommendations with failures, truncations, and latency tradeoffs.
+
+- Publish the latest completed complex-model comparison and its best completed result in `content/results.md`.
+
+- Recorded the partial Dirk 57K quality run and consolidated recommendations across local tests.
+- Recorded the latest Signal Terse Coder 57K quality run and its unsupported `high` reasoning requests.
+- Replaced the coding command list with `bun run switch:coding`, which selects the model, approach, and context interactively.
+- Recorded arc-llm-lab speed and manual coding-quality observations, including 54.5K-input tasks, and updated the coding recommendation.
+- The smallest coding-model context is now 49,152 tokens: `:ctx32k` presets became `:ctx49k` (duplicates of existing `:ctx49k` presets were removed).
+- Tested the Greatjedi Qwen3.8-27B-pi Arc-tuned Q4_K quality tasks on the B60 (basic and complex at low and medium; the high pass and long tasks returned empty server responses and need a rerun) and recorded the results.
+- `content/results.md` now opens with cross-model comparison tables (basic 10, complex 5, long context) and the Qwen3.8-27B retest and Strata IQ2_XS sections use tables instead of prose.
+- Compared four models on two project tasks and a 45K-input check; selected Strata Flash-Next Coder as the Pi default at the user's request.
+- `bun run pi` now updates Pi's default model as well as its provider configuration.
+- Download the Hunyuan3D paint configuration files alongside its weights, and record the current Intel paint-loader failures.
+- Tested Qwen3.8-27B-pi on the B60, renamed its coding command to include `27b`, and recorded its JavaScript and context results.
+- Compared three installed coding models on complex JavaScript and repository-context tasks, and recorded the results and limitations.
+- Added both installed Strata models and the downloaded Qwen Q4_K_XL and Tiel-Coder models to coding switches, with larger context defaults based on B60 results where available.
+- Tested Strata's Qwen3.8-Flash-Next IQ2_XS on the B60 and recorded the first speed and basic quality results.
+- Documentation moved from `pages/` to `content/`; generated config files are written to `data/`.
+
+## 1.0.0 - 2026-10-18
+
+- chore(release): add changelog and release scripts
+- feat(quality): add long-context and hard tasks, 131K presets, and recommendations
+- docs: merge setup and model guides, drop archive and per-script READMEs
+- feat(scripts): add switch presets, quality harness, and run log
+- feat(scripts): add model delete, per-service VS Code providers, and new model results
+- docs: add Tiel-Coder 35B-A3B UD-Q4_K_XL MTP speed test entry
+- feat(scripts): add switch:qwen38-27b-intel-tuned script for Intel Arc tuned Qwen3.8-27B model
+- Fix link to private model log
+- Restructure docs into pages/ and replace model/bench scripts with switch/test
+- docs: fix stale speed-test result link anchors
+- docs: restructure speed test results and add Strata benchmark data
+- docs: link the experimental Strata service from the main server guides
+- docs: add Strata server setup and VS Code IDE config guides
+- Add RAM sampling to model speed tests
+- Add B60 model workflow and update guides
+- Update cookbook documentation across all guides and speed test results
+- docs: update
+- docs: update
+- Configure Qwen3.8 IQ3_M as active B60 model
+- Document Unsloth Qwen3.8 B60 setup
+- Organize Intel Arc B60 setup and model guides
+- Add Intel Arc B60 local LLM cookbook
+              
