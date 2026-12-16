@@ -37,7 +37,7 @@ hlpr system info
 hlpr battery status
 hlpr ssh mkcon
 hlpr ssh mkkey
-hlpr file rename -dir ./src -style kebab -r -d -f --dry
+hlpr file rename --dir=./src --style=kebab -recursive -directories -files -dry
 ```
 
 ## Commands
@@ -49,13 +49,13 @@ hlpr file rename -dir ./src -style kebab -r -d -f --dry
 | [file find](https://github.com/Tertiumnon/tertium-hlpr/blob/HEAD/src/commands/file/find/find.md) (`search`) | Find files by name |
 | [file read](https://github.com/Tertiumnon/tertium-hlpr/blob/HEAD/src/commands/file/read/read.md) | Print a remote file over SSH |
 | [file edit](https://github.com/Tertiumnon/tertium-hlpr/blob/HEAD/src/commands/file/edit/edit.md) | Edit a remote file in your editor over SSH |
-| [image crop](https://github.com/Tertiumnon/tertium-hlpr/blob/HEAD/src/commands/image/crop/crop.md) | Create a copy cropped to an exact size (`-size <w>x<h>`, `-align left|center|right`) |
-| [image resize](https://github.com/Tertiumnon/tertium-hlpr/blob/HEAD/src/commands/image/resize/resize.md) | Create resized copies of an image (`-size <px>`, `-size <w>x<h>` with black bars and `-align`, `--all` popular widths, or `--favicon` single `.ico`) |
+| [image crop](https://github.com/Tertiumnon/tertium-hlpr/blob/HEAD/src/commands/image/crop/crop.md) | Create a copy cropped to an exact size (`--size=<w>x<h>`, `-align left|center|right`) |
+| [image resize](https://github.com/Tertiumnon/tertium-hlpr/blob/HEAD/src/commands/image/resize/resize.md) | Create resized copies of an image (`--size=<px>`, `--size=<w>x<h>` with black bars and `--align`, `--all` popular widths, or `--favicon` single `.ico`) |
 | git commands | Moved to [@tertium/gith](https://www.npmjs.com/package/@tertium/gith) (`gith setup -n npm` writes the pre-commit hook); see the changelog |
 | [npm scripts](https://github.com/Tertiumnon/tertium-hlpr/blob/HEAD/src/commands/npm/scripts/scripts.md) | Add missing start and dev npm scripts |
 | [gh setup](https://github.com/Tertiumnon/tertium-hlpr/blob/HEAD/src/commands/gh/setup/setup.md) | Write GitHub workflows: npm publish (trusted publishing) and SSH deploy |
-| [gh rename](https://github.com/Tertiumnon/tertium-hlpr/blob/HEAD/src/commands/gh/rename/rename.md) | Rename a GitHub repository (`-repo <owner/repo> -to <new name>`) |
-| [gh change](https://github.com/Tertiumnon/tertium-hlpr/blob/HEAD/src/commands/gh/change/change.md) | Rename the default branch of the current repository (`-default-branch <name> -to <new name>`) |
+| [gh rename](https://github.com/Tertiumnon/tertium-hlpr/blob/HEAD/src/commands/gh/rename/rename.md) | Rename a GitHub repository (`--repo=<owner/repo> --to=<new name>`) |
+| [gh change](https://github.com/Tertiumnon/tertium-hlpr/blob/HEAD/src/commands/gh/change/change.md) | Rename the default branch of the current repository (`--default-branch=<name> --to=<new name>`) |
 | [az setup](https://github.com/Tertiumnon/tertium-hlpr/blob/HEAD/src/commands/az/setup/setup.md) | Write an Azure Pipelines SSH deploy (`azure-pipelines.yml`) |
 | [angular setup](https://github.com/Tertiumnon/tertium-hlpr/blob/HEAD/src/commands/angular/setup/setup.md) | Set up an Angular project with bun, biome, hooks, and changelog |
 | [net list -device](https://github.com/Tertiumnon/tertium-hlpr/blob/HEAD/src/commands/net/list/list.md)   | List cached local device IPv4 addresses |
@@ -66,6 +66,8 @@ hlpr file rename -dir ./src -style kebab -r -d -f --dry
 | [memory info](https://github.com/Tertiumnon/tertium-hlpr/blob/HEAD/src/commands/memory/info/info.md) (`status`) | Show total, used, and free memory |
 | [disk info](https://github.com/Tertiumnon/tertium-hlpr/blob/HEAD/src/commands/disk/info/info.md) (`status`) | Show disk usage and available space |
 | [process list](https://github.com/Tertiumnon/tertium-hlpr/blob/HEAD/src/commands/process/list/list.md) | List running processes |
+| [process find](https://github.com/Tertiumnon/tertium-hlpr/blob/HEAD/src/commands/process/find/find.md) | Find running processes by name or ID |
+| [process status](https://github.com/Tertiumnon/tertium-hlpr/blob/HEAD/src/commands/process/status/status.md) | Summarize CPU and memory for a process tree |
 | [process kill](https://github.com/Tertiumnon/tertium-hlpr/blob/HEAD/src/commands/process/kill/kill.md) | Kill a process by ID, port, folder, or file |
 | [app list](https://github.com/Tertiumnon/tertium-hlpr/blob/HEAD/src/commands/app/list/list.md) | List installed apps |
 | [app search](https://github.com/Tertiumnon/tertium-hlpr/blob/HEAD/src/commands/app/search/search.md) (`find`) | Find installed apps or remote packages by name |
@@ -74,10 +76,10 @@ hlpr file rename -dir ./src -style kebab -r -d -f --dry
 | [tool install](https://github.com/Tertiumnon/tertium-hlpr/blob/HEAD/src/commands/tool/install/install.md) | Install Docker, htop, fastfetch, Starship, Claude CLI, Codex CLI, Copilot CLI, or another supported tool |
 | [runtime install](https://github.com/Tertiumnon/tertium-hlpr/blob/HEAD/src/commands/runtime/install/install.md) | Install Node.js, Python, Bun, Rust, or Go |
 | [ssh mkcon](https://github.com/Tertiumnon/tertium-hlpr/blob/HEAD/src/commands/ssh/mkcon/mkcon.md) | Create a key, authorize it on a host, and save the connection |
-| [ssh mkkey](https://github.com/Tertiumnon/tertium-hlpr/blob/HEAD/src/commands/ssh/mkkey/mkkey.md) | Create a key pair and save the connection locally |
-| [zsh fix --bun](https://github.com/Tertiumnon/tertium-hlpr/blob/HEAD/src/commands/zsh/zsh.md) | Add bun to PATH in ~/.zshrc |
+| [ssh mkkey](https://github.com/Tertiumnon/tertium-hlpr/blob/HEAD/src/commands/ssh/mkkey/mkkey.md) | Create an Ed25519 or RSA key pair and save the connection locally |
+| [zsh fix -bun](https://github.com/Tertiumnon/tertium-hlpr/blob/HEAD/src/commands/zsh/zsh.md) | Add bun to PATH in ~/.zshrc |
 | [ssh setup](https://github.com/Tertiumnon/tertium-hlpr/blob/HEAD/src/commands/ssh/ssh.md#setup) | Create ~/.ssh with the permissions SSH requires |
-| [ssh fix --permissions](https://github.com/Tertiumnon/tertium-hlpr/blob/HEAD/src/commands/ssh/ssh.md#fix) | Fix permissions of ~/.ssh and its files |
+| [ssh fix -permissions](https://github.com/Tertiumnon/tertium-hlpr/blob/HEAD/src/commands/ssh/ssh.md#fix) | Fix permissions of ~/.ssh and its files |
 | [mariadb backup](https://github.com/Tertiumnon/tertium-hlpr/blob/HEAD/src/commands/mariadb/backup/backup.md) | Dump a MariaDB database over SSH into a local .sql file |
 | [mariadb sync](https://github.com/Tertiumnon/tertium-hlpr/blob/HEAD/src/commands/mariadb/sync/sync.md) | Copy one MariaDB database over another, backing up the target first |
 | [mariadb set-user-password](https://github.com/Tertiumnon/tertium-hlpr/blob/HEAD/src/commands/mariadb/set-user-password/set-user-password.md) | Set a MariaDB user's password on a remote host over SSH |
